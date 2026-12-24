@@ -1,4 +1,3 @@
-# DecentralizedRealEstateMarketplace
 # Decentralized Real Estate Marketplace
 
 A Solidity-based smart contract project that demonstrates decentralized property registration, public property listings, broker management, and ownership transfers.
