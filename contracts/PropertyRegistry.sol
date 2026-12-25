@@ -1,28 +1,30 @@
-//SPDX-License-identifier: MIT 
+
+// SPDX-License-Identifier: MIT
 
 pragma solidity ^0.8.26;
 
 contract PropertyRegistry {
-
-    // State Variable 
+    // =====================================
+    // 1. State Variables
+    // =====================================
     address public owner;
     uint public propertyID;
-
-    // array
-    uint [] public properties;
-    // enum
-    enum PropertyStatus { Pending, Approved,Rejected }
-    // modifier 
-    // only onwer 
-    modifier onlyOwner() {  if(msg.sender != owner){ revert Authority(msg.sender); } _;}
-    // struct 
-    // user registration
+    uint public brokerCount;
+    // =====================================
+    // 2. Errors
+    // =====================================
+    error Authority(address _address);
+    // =====================================
+    // 3. Enums
+    // =====================================
+    enum PropertyStatus { Pending,Approved,Rejected}
+    // =====================================
+    // 4. Structs
+    // =====================================
     struct User {
         string name;
         bool isRegistar;
     }
-    mapping(address => User) public user;
-    // User Property Registration onlyOwner
     struct PropertyRegistar {
         address registar_address;
         string property_Name;
@@ -33,95 +35,165 @@ contract PropertyRegistry {
         PropertyStatus status;
         bool isListed;
     }
-
-    mapping(uint => PropertyRegistar) public propertyRegistar;
-    mapping(address => bool) public isRegisteredBroker;
-
-    // Constructor 
-    constructor() {owner = msg.sender;}
-    error Authority(address _address);
-    // broker map
-    uint public brokerCount;
     struct Broker {
         string name;
         uint limit;
         bool isBroker;
         address brokerAddress;
     }
+    // =====================================
+    // 5. Mappings
+    // =====================================
+
+    mapping(address => User) public user;
+
+    mapping(uint => PropertyRegistar) public propertyRegistar;
+
     mapping(uint => Broker) public broker;
-    // Function
+
+    mapping(address => bool) public isRegisteredBroker;
+    // =====================================
+    // 6. Arrays
+    // =====================================
+
+    uint[] public properties;
+
+    // =====================================
+    // 7. Modifiers
+    // =====================================
+
+    modifier onlyOwner() {
+        if (msg.sender != owner) {
+            revert Authority(msg.sender);
+        }
+        _;
+    }
+
+    // =====================================
+    // 8. Constructor
+    // =====================================
+
+    constructor() {
+        owner = msg.sender;
+    }
+    // =====================================
+    // 9. User Registration
+    // =====================================
+
     function registarUser(string memory _name) external {
-        if(user[msg.sender].isRegistar == true) {
+        if (user[msg.sender].isRegistar == true) {
             revert("You already have Registar");
         }
+
         user[msg.sender] = User(_name, true);
     }
-    // -- 
-    function requestPropertyRegistration(
-         string memory _property_Name,
-         string memory _property_Location, 
-         string memory _propertyDetails, 
-         uint _highestPrice,
-         uint _lowestprice
 
+
+    // =====================================
+    // 10. Property Registration
+    // =====================================
+
+    function requestPropertyRegistration(
+        string memory _property_Name,
+        string memory _property_Location,
+        string memory _propertyDetails,
+        uint _highestPrice,
+        uint _lowestprice
     ) external {
-        require(user[msg.sender].isRegistar, "First you need to Registar");
-        require(_highestPrice >= _lowestprice, "Invalid price range");
+
+        require(
+            user[msg.sender].isRegistar,
+            "First you need to Registar"
+        );
+
+        require(
+            _highestPrice >= _lowestprice,
+            "Invalid price range"
+        );
+
         propertyRegistar[propertyID].registar_address = msg.sender;
         propertyRegistar[propertyID].property_Name = _property_Name;
         propertyRegistar[propertyID].property_Location = _property_Location;
         propertyRegistar[propertyID].propertyDetails = _propertyDetails;
         propertyRegistar[propertyID].highestPrice = _highestPrice;
         propertyRegistar[propertyID].lowestprice = _lowestprice;
+
         propertyRegistar[propertyID].status = PropertyStatus.Pending;
         propertyRegistar[propertyID].isListed = false;
 
-        //
         properties.push(propertyID);
-        // 
+
         propertyID++;
     }
 
-    function approveProperty(uint property_id) external onlyOwner{
-        require(propertyID > property_id, "This id Does not Exist");
-        if(propertyRegistar[property_id].status == PropertyStatus.Pending) {
+
+    // =====================================
+    // 11. Property Approval
+    // =====================================
+
+    function approveProperty(uint property_id) external onlyOwner {
+
+        require(propertyID > property_id,   "This id Does not Exist");
+        if (
+            propertyRegistar[property_id].status == PropertyStatus.Pending
+        ) {
             propertyRegistar[property_id].status = PropertyStatus.Approved;
             propertyRegistar[property_id].isListed = true;
         }
     }
 
-    function rejectProperty(uint property_id) external onlyOwner{
-          require(propertyID > property_id, "This id does not Exist");
-        if(propertyRegistar[property_id].status == PropertyStatus.Pending) {
+    // =====================================
+    // 12. Property Rejection
+    // =====================================
+
+    function rejectProperty(uint property_id) external onlyOwner {
+
+        require( propertyID > property_id, "This id does not Exist");
+        if (
+            propertyRegistar[property_id].status == PropertyStatus.Pending
+        ) {
             propertyRegistar[property_id].status = PropertyStatus.Rejected;
         }
     }
+    // =====================================
+    // 13. Deactivate Listing
+    // =====================================
 
     function deactivateListing(uint property_id) external {
-        require(propertyID > property_id, "This id doesn not Exist");
-        require(propertyRegistar[property_id].registar_address == msg.sender);
-        propertyRegistar[property_id].isListed = false;
 
+        require(propertyID > property_id,"This id does not Exist");
+
+        require(propertyRegistar[property_id].registar_address == msg.sender,"Not the registrar");
+
+        propertyRegistar[property_id].isListed = false;
     }
-    function getProperty(uint property_id) external view returns(PropertyRegistar memory){
+    // =====================================
+    // 14. Property Getters
+    // =====================================
+
+    function getProperty(uint property_id) external view returns (PropertyRegistar memory) {
         return propertyRegistar[property_id];
     }
-
-    function getAllProperties() external view returns(uint[] memory){
+    function getAllProperties() external view returns (uint[] memory) {
         return properties;
     }
-    
-    // borker registar 
-    function brokerRegistration(string memory _name, uint _limit, address _brokerAddress) external onlyOwner {
-        require(!isRegisteredBroker[_brokerAddress], "Broker already registered");
-        require(!broker[brokerCount].isBroker , "Already have account");
-        require(broker[brokerCount].brokerAddress != _brokerAddress, "same address" );
+    // =====================================
+    // 15. Broker Registration
+    // =====================================
+    function brokerRegistration(string memory _name,uint _limit,address _brokerAddress) external onlyOwner {
         require(brokerCount < 2, "Only two brokers allowed");
         require(_brokerAddress != address(0), "Invalid broker address");
-            broker[brokerCount] = Broker({name:_name, limit: _limit,
-            isBroker: true, brokerAddress: _brokerAddress});
-            isRegisteredBroker[_brokerAddress] = true;
-            brokerCount++;
-            } 
+        require(!isRegisteredBroker[_brokerAddress],"Broker already registered");
+        require(!broker[brokerCount].isBroker, "Already have account");
+        broker[brokerCount] = Broker({
+            name: _name,
+            limit: _limit,
+            isBroker: true,
+            brokerAddress: _brokerAddress
+        });
+
+        isRegisteredBroker[_brokerAddress] = true;
+        brokerCount++;
+    }
 
 }
