@@ -9,6 +9,7 @@ contract PropertyRegistry {
     // =====================================
     address public owner;
     uint public propertyID;
+    uint public brokerPropertyID;
     uint public brokerCount;
     // =====================================
     // 2. Errors
@@ -35,12 +36,27 @@ contract PropertyRegistry {
         PropertyStatus status;
         bool isListed;
     }
+
     struct Broker {
         string name;
         uint limit;
         bool isBroker;
         address brokerAddress;
     }
+
+    struct PropertyRegistaThroughtheBroker{
+        address propertyOwner;
+        string property_Name;
+        string property_Location;
+        string propertyDetails;
+        uint highestPrice;
+        uint lowestprice;
+        PropertyStatus status;
+        bool isListed;
+        address brokerAddress_1;
+        address brokerAddress_2;
+    }
+    
     // =====================================
     // 5. Mappings
     // =====================================
@@ -49,9 +65,12 @@ contract PropertyRegistry {
 
     mapping(uint => PropertyRegistar) public propertyRegistar;
 
+    mapping(address => bool) public isRegisteredBroker;
+
     mapping(uint => Broker) public broker;
 
-    mapping(address => bool) public isRegisteredBroker;
+    mapping(uint => PropertyRegistaThroughtheBroker) public propertyRegistaThroughtheBroker;
+    
     // =====================================
     // 6. Arrays
     // =====================================
@@ -87,8 +106,6 @@ contract PropertyRegistry {
 
         user[msg.sender] = User(_name, true);
     }
-
-
     // =====================================
     // 10. Property Registration
     // =====================================
@@ -100,17 +117,14 @@ contract PropertyRegistry {
         uint _highestPrice,
         uint _lowestprice
     ) external {
-
         require(
             user[msg.sender].isRegistar,
             "First you need to Registar"
         );
-
         require(
             _highestPrice >= _lowestprice,
             "Invalid price range"
         );
-
         propertyRegistar[propertyID].registar_address = msg.sender;
         propertyRegistar[propertyID].property_Name = _property_Name;
         propertyRegistar[propertyID].property_Location = _property_Location;
@@ -194,6 +208,44 @@ contract PropertyRegistry {
 
         isRegisteredBroker[_brokerAddress] = true;
         brokerCount++;
+    }
+    // =====================================
+    // 15. Property Registration
+    // =====================================
+    function requestPropertyThroughBroker(
+
+        string memory _property_Name,
+        string memory _property_Location,
+        string memory _propertyDetails,
+        uint _highestPrice,
+        uint _lowestprice) external {
+            require(_highestPrice >= _lowestprice, "Invalid price range");
+            require(brokerCount == 2, "Two brokers must be registered");
+            require(user[msg.sender].isRegistar, "First you need to Register");
+            propertyRegistaThroughtheBroker[brokerPropertyID].propertyOwner = msg.sender;
+            propertyRegistaThroughtheBroker[brokerPropertyID].property_Name = _property_Name;
+            propertyRegistaThroughtheBroker[brokerPropertyID].property_Location = _property_Location;
+            propertyRegistaThroughtheBroker[brokerPropertyID].propertyDetails = _propertyDetails;
+            propertyRegistaThroughtheBroker[brokerPropertyID].highestPrice = _highestPrice;
+            propertyRegistaThroughtheBroker[brokerPropertyID].lowestprice = _lowestprice;
+
+            propertyRegistaThroughtheBroker[brokerPropertyID].status = PropertyStatus.Pending;
+
+            propertyRegistaThroughtheBroker[brokerPropertyID].isListed = false;
+
+            if(_lowestprice > 100 ether) {
+                propertyRegistaThroughtheBroker[brokerPropertyID].brokerAddress_2 = broker[1].brokerAddress;
+            }else if(_lowestprice <= 100 ether && _highestPrice > 100 ether){
+                propertyRegistaThroughtheBroker[brokerPropertyID].brokerAddress_1 = broker[0].brokerAddress;
+                propertyRegistaThroughtheBroker[brokerPropertyID].brokerAddress_2 = broker[1].brokerAddress;
+            }else {
+                propertyRegistaThroughtheBroker[brokerPropertyID].brokerAddress_1 = broker[0].brokerAddress;
+
+            }
+
+        //
+            brokerPropertyID++;
+
     }
 
 }
