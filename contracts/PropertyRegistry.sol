@@ -77,6 +77,7 @@ contract PropertyRegistry {
 
     uint[] public properties;
 
+    uint[] public brokersProperties;
     // =====================================
     // 7. Modifiers
     // =====================================
@@ -117,6 +118,7 @@ contract PropertyRegistry {
         uint _highestPrice,
         uint _lowestprice
     ) external {
+        require(_lowestprice > 0, "Invalid lowest price");
         require(
             user[msg.sender].isRegistar,
             "First you need to Registar"
@@ -178,6 +180,7 @@ contract PropertyRegistry {
         require(propertyID > property_id,"This id does not Exist");
 
         require(propertyRegistar[property_id].registar_address == msg.sender,"Not the registrar");
+        require(propertyRegistar[property_id].status == PropertyStatus.Approved, "Property is not approved");
 
         propertyRegistar[property_id].isListed = false;
     }
@@ -219,6 +222,7 @@ contract PropertyRegistry {
         string memory _propertyDetails,
         uint _highestPrice,
         uint _lowestprice) external {
+            require(_lowestprice > 0, "Invalid lowest price");
             require(_highestPrice >= _lowestprice, "Invalid price range");
             require(brokerCount == 2, "Two brokers must be registered");
             require(user[msg.sender].isRegistar, "First you need to Register");
@@ -243,9 +247,44 @@ contract PropertyRegistry {
 
             }
 
+            brokersProperties.push(brokerPropertyID);
         //
             brokerPropertyID++;
 
     }
 
+    // approveBrokerProperty()
+    function approveBrokerProperty(uint property_id) external  onlyOwner{
+        require(brokerPropertyID > property_id, "This id does not exist");
+        if (
+            propertyRegistaThroughtheBroker[property_id].status == PropertyStatus.Pending
+        ) {
+            propertyRegistaThroughtheBroker[property_id].status = PropertyStatus.Approved;
+            propertyRegistaThroughtheBroker[property_id].isListed = true;
+        }
+    }
+    // rejectBrokerProperty()
+    function rejectBrokerProperty(uint property_id) external onlyOwner{
+        require(brokerPropertyID > property_id, "This id does not exist");
+
+         if (
+            propertyRegistaThroughtheBroker[property_id].status == PropertyStatus.Pending
+        ) {
+            propertyRegistaThroughtheBroker[property_id].status = PropertyStatus.Rejected;
+            propertyRegistaThroughtheBroker[property_id].isListed = false;
+        }
+    }
+
+
+    /// 
+       // =====================================
+    // 14.Broker Property Getters
+    // =====================================
+
+    function getBrokerProperty(uint property_id) external view returns (PropertyRegistaThroughtheBroker memory) {
+        return propertyRegistaThroughtheBroker[property_id];
+    }
+    function getAllBrokerProperties() external view returns (uint[] memory) {
+        return brokersProperties;
+    }
 }
