@@ -276,15 +276,27 @@ contract PropertyRegistry {
     }
 
 
-    /// 
-       // =====================================
+    // =====================================
     // 14.Broker Property Getters
     // =====================================
 
-    function getBrokerProperty(uint property_id) external view returns (PropertyRegistaThroughtheBroker memory) {
+    function getBrokerProperty(uint property_id) external view returns 
+    (PropertyRegistaThroughtheBroker memory) {
         return propertyRegistaThroughtheBroker[property_id];
     }
     function getAllBrokerProperties() external view returns (uint[] memory) {
         return brokersProperties;
     }
+
+    // =================================== = =
+    // 13.Broker Deactivate Listing
+    // =================================== = =
+    function deactivateBrokerListing(uint property_id ) external {
+        require(brokerPropertyID > property_id, "This id does not exist");
+        require(propertyRegistaThroughtheBroker[property_id].propertyOwner == msg.sender,"Not the registrar");
+        require(propertyRegistaThroughtheBroker[property_id].status == PropertyStatus.Approved, "Property is not approved");
+        propertyRegistaThroughtheBroker[property_id].isListed = false;
+
+    }
+
 }
