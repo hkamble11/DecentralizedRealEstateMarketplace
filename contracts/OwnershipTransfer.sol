@@ -161,7 +161,6 @@ contract OwnershipTransfer {
 
         // Consume Reservation
         reserve.isReserve = false;
-
         purchaseID++;
     }
 }

@@ -298,5 +298,5 @@ contract PropertyRegistry {
         propertyRegistaThroughtheBroker[property_id].isListed = false;
 
     }
-
+    
 }
