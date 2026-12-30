@@ -96,68 +96,42 @@ contract OwnershipTransfer {
     }
 
     // Purchase Property
-    function purchaseProperty(
-        uint _propertyId,
-        RegistrationType _registrationType
-    ) external payable {
+    function purchaseProperty(uint _propertyId, RegistrationType _registrationType) external payable {
 
         address seller;
-
-        require(
-            checkProperty(_propertyId, _registrationType),
-            "Property is not approved"
-        );
+        require(checkProperty(_propertyId, _registrationType), "Property is not approved"  );
 
         require(msg.value > 0, "Payment required");
 
         if (_registrationType == RegistrationType.ThroughBroker) {
-
-            IPropertyRegistry.PropertyRegistaThroughtheBroker memory property =
+                IPropertyRegistry.PropertyRegistaThroughtheBroker memory property =
                 registry.getBrokerProperty(_propertyId);
 
-            seller = property.propertyOwner;
+                seller = property.propertyOwner;
 
-            require(
-                msg.value >= property.lowestprice &&
-                msg.value <= property.highestPrice,
-                "Offer outside price range"
-            );
+            require(msg.value >= property.lowestprice && msg.value <= property.highestPrice,"Offer outside price range" );
+             } else {
+                IPropertyRegistry.PropertyRegistar memory property = registry.getProperty(_propertyId);
+                 seller = property.registar_address;
+            require(msg.value >= property.lowestprice && msg.value <= property.highestPrice, "Offer outside price range" );
+             }
 
-        } else {
+            require(seller != msg.sender, "Cannot buy your own property");
 
-            IPropertyRegistry.PropertyRegistar memory property =
-                registry.getProperty(_propertyId);
+            Reserve storage reserve = reserveProperty[_registrationType][_propertyId];
 
-            seller = property.registar_address;
-
-            require(
-                msg.value >= property.lowestprice &&
-                msg.value <= property.highestPrice,
-                "Offer outside price range"
-            );
-        }
-
-        require(seller != msg.sender, "Cannot buy your own property");
-
-        Reserve storage reserve = reserveProperty[_registrationType][_propertyId];
-
-        require(
-            reserve.isReserve &&
-            reserve._reserverAddress == msg.sender &&
-            block.timestamp < reserve.duration,
-            "No active reservation"
-        );
+             require( reserve.isReserve && reserve._reserverAddress == msg.sender && block.timestamp < reserve.duration, "No active reservation");
 
         // Store Purchase Details
-        purchases[purchaseID].buyer = msg.sender;
-        purchases[purchaseID].seller = seller;
-        purchases[purchaseID].propertyId = _propertyId;
-        purchases[purchaseID].amount = msg.value;
-        purchases[purchaseID].buyerConfirmed = false;
-        purchases[purchaseID].sellerConfirmed = false;
-        purchases[purchaseID].completed = false;
-        purchases[purchaseID].throughBroker =
-            _registrationType == RegistrationType.ThroughBroker;
+            purchases[purchaseID].buyer = msg.sender;
+            purchases[purchaseID].seller = seller;
+            purchases[purchaseID].propertyId = _propertyId;
+            purchases[purchaseID].amount = msg.value;
+            purchases[purchaseID].buyerConfirmed = false;
+            purchases[purchaseID].sellerConfirmed = false;
+            purchases[purchaseID].completed = false;
+            purchases[purchaseID].throughBroker =
+                _registrationType == RegistrationType.ThroughBroker;
 
         // Consume Reservation
         reserve.isReserve = false;
