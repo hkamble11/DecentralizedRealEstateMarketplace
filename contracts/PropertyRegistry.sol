@@ -4,6 +4,8 @@
 pragma solidity ^0.8.26;
 
 contract PropertyRegistry {
+
+    address public ownershipTransfer;
     // =====================================
     // 1. State Variables
     // =====================================
@@ -288,7 +290,7 @@ contract PropertyRegistry {
         return brokersProperties;
     }
 
-    // =================================== = =
+    // ================================== = = =
     // 13.Broker Deactivate Listing
     // =================================== = =
     function deactivateBrokerListing(uint property_id ) external {
@@ -298,5 +300,5 @@ contract PropertyRegistry {
         propertyRegistaThroughtheBroker[property_id].isListed = false;
 
     }
-    
+
 }

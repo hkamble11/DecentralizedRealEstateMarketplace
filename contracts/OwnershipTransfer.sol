@@ -152,7 +152,7 @@ function brokerConfirmation(uint _purchaseId) external {
 
     // --- 
     function completePurchase(uint _purchaseId) external {
-        
+
         require(_purchaseId < purchaseID, "Purchase does not exist");
 
         Purchase storage purchase = purchases[_purchaseId];
@@ -168,6 +168,8 @@ function brokerConfirmation(uint _purchaseId) external {
             require(purchase.brokerConfirmed, "Broker approval required");
         }
 
-        purchase.completed = true;
+        purchase.completed = true; 
     }
+
+    // 
 }
